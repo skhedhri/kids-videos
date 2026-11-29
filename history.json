@@ -167,5 +167,17 @@
     "videoId": "euJKuw9aZI8",
     "title": "The First Computer Was Ancient \u2699\ufe0f",
     "series": "Ancient Mysteries"
+  },
+  {
+    "topic": "The invention of the modern drinking straw",
+    "status": "rejected",
+    "reason": "Inaccurate claim: Marvin Stone waterproofed his paper straw with paraffin wax, not by coating it in glue."
+  },
+  {
+    "topic": "The invention of the microwave oven",
+    "status": "uploaded",
+    "videoId": "pRICYuhIlLk",
+    "title": "How a candy bar created the microwave! \ud83c\udf6b",
+    "series": "Inventions That Changed Everything"
   }
 ]
