@@ -193,5 +193,17 @@
     "videoId": "dBUgX2S1X1k",
     "title": "The Ocean's Longest Living Creature! \ud83c\udf0a",
     "series": "Ocean Secrets"
+  },
+  {
+    "topic": "The regenerative power of human liver cells",
+    "status": "rejected",
+    "reason": "Scene 5 exaggerates by claiming losing three-quarters of your liver 'wouldn't matter,' which is medically inaccurate and misleading."
+  },
+  {
+    "topic": "The human stomach's acid strength",
+    "status": "uploaded",
+    "videoId": "RiGVVmZFJVU",
+    "title": "Your Body is a Chemical Factory! \ud83e\uddea",
+    "series": "Human Body Wonders"
   }
 ]
