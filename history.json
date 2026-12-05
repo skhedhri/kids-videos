@@ -205,5 +205,20 @@
     "videoId": "RiGVVmZFJVU",
     "title": "Your Body is a Chemical Factory! \ud83e\uddea",
     "series": "Human Body Wonders"
+  },
+  {
+    "topic": "Ancient Egyptian bread molds",
+    "status": "rejected",
+    "reason": "Inaccurate narration claim: ancient Egyptian bread molds were used to bake the dough, not to measure already-baked loaves for pay."
+  },
+  {
+    "topic": "The Great Pyramid's internal shafts",
+    "status": "rejected",
+    "reason": "The claim that the Great Pyramid's shafts were intentionally aligned with stars like Orion and Thuban is a disputed hypothesis among Egyptologists, and stating they 'align perfectly' is exaggerated."
+  },
+  {
+    "topic": "The Mayan concept of zero",
+    "status": "rejected",
+    "reason": "Scene 1 falsely claims the Maya understood zero long before anyone else, ignoring earlier Babylonian and Indian developments."
   }
 ]
