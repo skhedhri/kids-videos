@@ -220,5 +220,17 @@
     "topic": "The Mayan concept of zero",
     "status": "rejected",
     "reason": "Scene 1 falsely claims the Maya understood zero long before anyone else, ignoring earlier Babylonian and Indian developments."
+  },
+  {
+    "topic": "The Invention of the Saftey Pin",
+    "status": "rejected",
+    "reason": "The claim that he filed a patent the very same day he invented it is not well documented and likely exaggerated."
+  },
+  {
+    "topic": "The Invention of the Barcode",
+    "status": "uploaded",
+    "videoId": "HJx8wihLLcI",
+    "title": "The Strange Origin of Barcodes \ud83d\uded2",
+    "series": "Inventions That Changed Everything"
   }
 ]
