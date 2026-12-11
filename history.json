@@ -246,5 +246,17 @@
     "videoId": "LdRDtZcT6YY",
     "title": "Why Desert Dunes Actually Sing \ud83c\udfb6",
     "series": "Science Is Wild"
+  },
+  {
+    "topic": "The human body's nose memory",
+    "status": "rejected",
+    "reason": "The claim that humans can distinguish over one trillion scents is heavily disputed and scientifically controversial due to flawed statistical modeling in the original 2014 study."
+  },
+  {
+    "topic": "The human body's bioluminescence potential",
+    "status": "uploaded",
+    "videoId": "6M6j678ZOKM",
+    "title": "You Are Literally Glowing! \u2728",
+    "series": "Human Body Wonders"
   }
 ]
