@@ -56,14 +56,42 @@ KIDS_CATEGORIES = [
 # Facts mode: one recurring series per weekday (Monday = 0). Same series name every week
 # gives the channel a recognisable structure.
 SERIES = {
-    0: ("Space Mysteries", "space, planets, stars, black holes, the universe"),
-    1: ("Wild Animal Facts", "surprising true facts about animals and their abilities"),
-    2: ("Ocean Secrets", "the deep sea, ocean animals and ocean science"),
-    3: ("Science Is Wild", "everyday science, physics, chemistry and natural phenomena"),
-    4: ("Human Body Wonders", "how the human body works; amazing facts only, never medical advice"),
-    5: ("Ancient Mysteries", "ancient civilizations, buildings and inventions; no named people"),
-    6: ("Inventions That Changed Everything", "inventions and technology and how they work"),
+    0: ("Wild Animal Facts", "surprising true facts about animals and their abilities"),
+    1: ("Ocean Secrets", "the deep sea, ocean animals and ocean science"),
+    2: ("Science Is Wild", "strange nature, deep-sea life and natural phenomena"),
+    3: ("Wild Animal Facts", "surprising true facts about animals and their abilities"),
+    4: ("Ocean Secrets", "the deep sea, ocean animals and ocean science"),
+    5: ("Space Mysteries", "space, planets, stars, black holes, the universe"),
+    6: ("Weird Nature", "the oldest, biggest, strangest and most extreme things in nature"),
 }
+
+# Spoken after the fact-check (so the reviewer never sees it) in the last scene of every Short.
+FOLLOW_LINE = " Follow for a new fact every day!"
+
+
+def TODAY():
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def next_publish_time():
+    """Public Shorts are uploaded as private and go live at PUBLISH_AT_UTC (default 23:30 UTC),
+    so the posting time is steady even when GitHub starts the job late.
+    Returns None (= publish right away) when it is too late today, or when scheduling is off.
+    Set PUBLISH_AT_UTC to "off" to disable."""
+    if KIDS or not SHORTS or PRIVACY != "public":
+        return None
+    at = os.environ.get("PUBLISH_AT_UTC", "23:30").strip()
+    if at.lower() in ("", "off", "now"):
+        return None
+    try:
+        hh, mm = (int(x) for x in at.split(":"))
+    except ValueError:
+        return None
+    now = datetime.datetime.now(datetime.timezone.utc)
+    target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if (target - now).total_seconds() < 15 * 60:
+        return None
+    return target.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
 def gemini_json(prompt, models=None):
@@ -71,7 +99,7 @@ def gemini_json(prompt, models=None):
     for model in list(models or GEMINI_MODELS):
         low_thinking = True  # keep answers fast; dropped automatically if not accepted
         attempt = 0
-        while attempt < 2:
+        while attempt < 4:  # overloaded (503/429): retry with growing pauses
             cfg = {"responseMimeType": "application/json", "temperature": 1}
             if low_thinking:
                 cfg["thinkingConfig"] = {"thinkingLevel": "low"}
@@ -96,12 +124,12 @@ def gemini_json(prompt, models=None):
                 if e.code in (400, 403, 404):
                     break  # model unavailable for this key: next model
                 attempt += 1
-                time.sleep(10)
+                time.sleep(15 * 2 ** attempt)  # 30s, 60s, 120s
             except Exception as e:
                 last = e
                 print(f"Gemini {model} failed: {e}", flush=True)
                 attempt += 1
-                time.sleep(5)
+                time.sleep(10 * attempt)
     raise RuntimeError(f"Gemini failed on all models: {last}")
 
 
@@ -188,11 +216,9 @@ def review_kids(script):
 
 
 # ----------------------------------------------------------------------------- upload
-def upload(path, script, series=None):
+def youtube_service():
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    from googleapiclient.errors import HttpError
-    from googleapiclient.http import MediaFileUpload
 
     creds = Credentials(
         None,
@@ -202,7 +228,14 @@ def upload(path, script, series=None):
         client_secret=os.environ["YT_CLIENT_SECRET"],
         scopes=["https://www.googleapis.com/auth/youtube.upload"],
     )
-    yt = build("youtube", "v3", credentials=creds)
+    return build("youtube", "v3", credentials=creds)
+
+
+def upload(path, script, series=None, publish_at=None):
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
+
+    yt = youtube_service()
 
     if KIDS:
         description = script["description"] + "\n\nMade with AI for kids."
@@ -218,6 +251,9 @@ def upload(path, script, series=None):
 
     def make_body(synthetic):
         status = {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": KIDS}
+        if publish_at:  # scheduled video: must be private until publishAt
+            status["privacyStatus"] = "private"
+            status["publishAt"] = publish_at
         if synthetic:
             status["containsSyntheticMedia"] = True  # "altered or synthetic content" label
         return {
@@ -253,6 +289,14 @@ def main():
     history = json.load(open("history.json"))
     recent = [h["topic"] for h in history[-80:]]
 
+    # Backup cron runs: if a Short is already uploaded today, do nothing.
+    # Manual runs ("Run workflow" button) always go ahead.
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
+            h.get("kind") == "daily" and h.get("status") == "uploaded" and h.get("date") == TODAY()
+            for h in history):
+        print("A Short was already uploaded today; nothing to do.", flush=True)
+        return
+
     weekday = datetime.datetime.now(datetime.timezone.utc).weekday()
     series, focus = SERIES[weekday]
     if os.environ.get("SERIES"):  # manual override for a test run
@@ -282,18 +326,24 @@ def main():
         topic = str(script.get("topic", category))
         if not safe:
             print(f"Rejected '{topic}': {reason}", flush=True)
-            history.append({"topic": topic, "status": "rejected", "reason": reason})
+            history.append({"topic": topic, "status": "rejected", "reason": reason, "date": TODAY()})
             recent.append(topic)
             continue
+
+        if not KIDS:  # add the follow call-to-action AFTER the review
+            script["scenes"][-1]["narration"] += FOLLOW_LINE
 
         print(f"Rendering '{topic}' ({series if not KIDS else 'kids'})...", flush=True)
         video = render.render({"voice": VOICE, "scenes": script["scenes"]})
         with open("video.mp4", "wb") as f:
             f.write(video)
-        video_id = upload("video.mp4", script, None if KIDS else series)
-        print(f"Uploaded: https://youtu.be/{video_id}", flush=True)
+        publish_at = next_publish_time()
+        video_id = upload("video.mp4", script, None if KIDS else series, publish_at=publish_at)
+        print(f"Uploaded: https://youtu.be/{video_id}"
+              + (f" (goes public at {publish_at})" if publish_at else ""), flush=True)
         history.append({"topic": topic, "status": "uploaded", "videoId": video_id,
-                        "title": script["title"], "series": None if KIDS else series})
+                        "title": script["title"], "series": None if KIDS else series,
+                        "kind": "daily", "date": TODAY()})
         break
     else:
         print("No safe script after 3 tries; nothing uploaded today.", flush=True)
