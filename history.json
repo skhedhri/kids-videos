@@ -258,5 +258,20 @@
     "videoId": "6M6j678ZOKM",
     "title": "You Are Literally Glowing! \u2728",
     "series": "Human Body Wonders"
+  },
+  {
+    "topic": "Space Mysteries",
+    "status": "rejected",
+    "reason": "Black holes are denser than neutron stars, and 'impossible speeds' is an exaggeration.",
+    "date": "2026-12-12"
+  },
+  {
+    "topic": "The Rogue Planets of the Milky Way",
+    "status": "uploaded",
+    "videoId": "dFv81wcJ7fQ",
+    "title": "Lost Planets in the Dark? \ud83c\udf0c",
+    "series": "Space Mysteries",
+    "kind": "daily",
+    "date": "2026-12-12"
   }
 ]
