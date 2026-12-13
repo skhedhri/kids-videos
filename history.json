@@ -282,5 +282,26 @@
     "series": "Weird Nature",
     "kind": "daily",
     "date": "2026-12-13"
+  },
+  {
+    "topic": "weekly draft",
+    "status": "rejected",
+    "reason": "False claim in narration: humans glow about 1,000 times fainter than our eyes can perceive, not 1,000 times brighter.",
+    "kind": "weekly",
+    "date": "2026-12-13"
+  },
+  {
+    "topic": "weekly draft",
+    "status": "rejected",
+    "reason": "Contains a commercial brand name (Wrigley's) and exaggerated/inconsistent claims in key_fact (humans glowing like fireflies; cats' specialized collarbone).",
+    "kind": "weekly",
+    "date": "2026-12-13"
+  },
+  {
+    "topic": "weekly draft",
+    "status": "rejected",
+    "reason": "The narration falsely claims the sun rises and sets only twice every three Venusian years; a Venusian solar day is about 117 Earth days, so it rises and sets nearly twice every single Venusian year (about six times in three years).",
+    "kind": "weekly",
+    "date": "2026-12-13"
   }
 ]
