@@ -138,19 +138,25 @@ def fallback_image(dest):
 
 
 def tts(text, voice, dest, workdir, idx):
+    clean = (text.replace("\u2019", "'").replace("\u2018", "'")
+                 .replace("\u201c", '"').replace("\u201d", '"')
+                 .replace("\u2013", "-").replace("\u2014", ", ")
+                 .replace("\u2026", "...").replace("\u00a0", " "))
+    clean = " ".join(clean.split())
     txt = os.path.join(workdir, f"narration_{idx}.txt")
     with open(txt, "w", encoding="utf-8") as f:
-        f.write(text)
-    last = None
-    for attempt in range(3):
+        f.write(clean)
+    last_err = ""
+    for attempt in range(6):
         try:
             run(["edge-tts", "--voice", voice, "--file", txt,
                  f"--rate={VOICE_RATE}", "--write-media", dest])
             return
         except subprocess.CalledProcessError as e:
-            last = e
-            time.sleep(3 * (attempt + 1))
-    raise RuntimeError(f"TTS failed: {last.stderr.decode(errors='ignore')[:300] if last else ''}")
+            last_err = (e.stderr or b"").decode(errors="ignore")[-400:].strip()
+            print(f"TTS scene {idx} attempt {attempt + 1} failed: {last_err}", flush=True)
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"TTS failed: {last_err}")
 
 
 TRANSITION = 0.3   # seconds of cross-dissolve between scenes
