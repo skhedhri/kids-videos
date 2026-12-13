@@ -18,6 +18,7 @@ import render    # noqa: E402
 
 SERIES_NAME = "Weekly Top 10"
 FACTS = 10
+THEME = os.environ.get("WEEKLY_THEME", "ocean life, animals and strange nature")
 CHUNK = 8                                   # scenes rendered per piece (render.py takes at most 20)
 MIN_SCENES, MAX_SCENES_TOTAL = 24, 40
 
@@ -39,13 +40,15 @@ def covered_this_week(history):
     return recent[-7:]
 
 
-def write_script(covered, older):
+def write_script(covered, older, feedback=""):
     return main.gemini_json(
         "You write a YouTube video of 5 to 7 minutes for a general audience: a 'Top 10 amazing facts' "
         f"recap. Language of the narration: {main.LANGUAGE}.\n"
         f"This week the channel's Shorts covered these topics: {json.dumps(covered)}.\n"
-        "Include each of those topics as one of the 10 facts (retold with one extra TRUE detail), then add "
-        f"NEW, surprising, true and well-documented facts to reach exactly {FACTS} facts. "
+        f"Theme of the video: {THEME}. Every one of the 10 facts must fit this theme.\n"
+        "You may reuse one of those topics ONLY if it fits the theme and you are 100% sure it is true; "
+        "skip any that are doubtful or off-theme. "
+        f"Fill the rest with NEW, surprising, true and well-documented facts to reach exactly {FACTS} facts. "
         f"Do NOT use any of these older topics: {json.dumps(older)}.\n"
         "Structure, exactly 32 scenes:\n"
         " - Scene 1: intro hook of 20 to 30 words that teases the most surprising fact (no greeting).\n"
@@ -56,6 +59,11 @@ def write_script(covered, older):
         "Simple words, short sentences, curiosity rising from fact to fact. "
         "Only include claims you are certain are true and widely documented; no exaggerated numbers; "
         "if unsure, choose another fact.\n"
+        "Choose facts that any encyclopedia confirms. Avoid exact statistics, records, rankings, percentages "
+        "and 'X times more than Y' comparisons; say 'about' or leave numbers out. "
+        "Never mention a brand, company or product name, not even as an example.\n"
+        + (f"A fact-checker REJECTED your previous draft: {feedback} Do not repeat that claim or topic.\n"
+           if feedback else "") +
         "Rules: nothing graphic, violent, sexual, political, hateful or commercial; no brands; "
         "no named living people; no medical advice.\n"
         "Image prompts: English, HORIZONTAL widescreen 16:9, concrete and self-contained, describe ONLY "
@@ -163,8 +171,9 @@ def run():
     today = main.TODAY()
 
     script = scenes = None
-    for attempt in range(3):
-        draft = write_script(covered, older)
+    feedback = ""
+    for attempt in range(5):
+        draft = write_script(covered, older, feedback)
         drafted = [{"narration": str(s["narration"]), "image_prompt": str(s["image_prompt"])}
                    for s in draft.get("scenes", [])]
         if not (MIN_SCENES <= len(drafted) <= MAX_SCENES_TOTAL):
@@ -178,6 +187,7 @@ def run():
                                           "scenes": drafted})
         if not safe:
             print(f"Weekly draft rejected: {reason}", flush=True)
+            feedback = str(reason)[:300]
             history.append({"topic": "weekly draft", "status": "rejected", "reason": reason,
                             "kind": "weekly", "date": today})
             continue
@@ -185,7 +195,7 @@ def run():
         break
 
     if not script:
-        print("No safe weekly script after 3 tries; nothing uploaded this week.", flush=True)
+        print("No safe weekly script after 5 tries; nothing uploaded this week.", flush=True)
         json.dump(history[-300:], open("history.json", "w"), indent=2)
         return
 
