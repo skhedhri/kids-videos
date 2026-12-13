@@ -137,6 +137,9 @@ def fallback_image(dest):
          "-frames:v", "1", dest])
 
 
+_TTS_STATE = {"last": 0.0, "dead": 0}
+
+
 def tts(text, voice, dest, workdir, idx):
     clean = (text.replace("\u2019", "'").replace("\u2018", "'")
                  .replace("\u201c", '"').replace("\u201d", '"')
@@ -146,17 +149,34 @@ def tts(text, voice, dest, workdir, idx):
     txt = os.path.join(workdir, f"narration_{idx}.txt")
     with open(txt, "w", encoding="utf-8") as f:
         f.write(clean)
+
     last_err = ""
-    for attempt in range(6):
-        try:
-            run(["edge-tts", "--voice", voice, "--file", txt,
-                 f"--rate={VOICE_RATE}", "--write-media", dest])
-            return
-        except subprocess.CalledProcessError as e:
-            last_err = (e.stderr or b"").decode(errors="ignore")[-400:].strip()
-            print(f"TTS scene {idx} attempt {attempt + 1} failed: {last_err}", flush=True)
-            time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"TTS failed: {last_err}")
+    if _TTS_STATE["dead"] < 2:  # after 2 scenes that edge-tts could not do, stop hammering it
+        gap = 3 - (time.time() - _TTS_STATE["last"])  # be gentle: 3 s between requests
+        if gap > 0:
+            time.sleep(gap)
+        delays = [10, 20, 40, 60, 90, 120]
+        for attempt in range(len(delays) + 1):
+            try:
+                run(["edge-tts", "--voice", voice, "--file", txt,
+                     f"--rate={VOICE_RATE}", "--write-media", dest])
+                _TTS_STATE["last"] = time.time()
+                return
+            except subprocess.CalledProcessError as e:
+                last_err = (e.stderr or b"").decode(errors="ignore")[-400:].strip()
+                print(f"TTS scene {idx} attempt {attempt + 1} failed: {last_err}", flush=True)
+                if attempt < len(delays):
+                    time.sleep(delays[attempt])
+        _TTS_STATE["dead"] += 1
+
+    # Last resort so one blocked scene does not kill the whole video: Google voice (gTTS).
+    try:
+        from gtts import gTTS
+        print(f"TTS scene {idx}: edge-tts unavailable, using the gTTS fallback voice", flush=True)
+        gTTS(clean, lang=voice.split("-")[0]).save(dest)
+        return
+    except Exception as e:
+        raise RuntimeError(f"TTS failed: {last_err} | fallback: {e}")
 
 
 TRANSITION = 0.3   # seconds of cross-dissolve between scenes
