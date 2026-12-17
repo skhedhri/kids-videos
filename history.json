@@ -448,5 +448,26 @@
     "series": "Science Is Wild",
     "kind": "daily",
     "date": "2026-12-16"
+  },
+  {
+    "topic": "The cleaner wrasse's cognitive ability",
+    "status": "rejected",
+    "reason": "The claim that passing the mirror test 'proves it has a sense of self like humans do' is exaggerated and scientifically disputed.",
+    "date": "2026-12-17"
+  },
+  {
+    "topic": "The amazing camouflage of the Southern Flounder",
+    "status": "rejected",
+    "reason": "The narration exaggerates by claiming the fish can 'literally become invisible'.",
+    "date": "2026-12-17"
+  },
+  {
+    "topic": "The African Elephant's seismic communication",
+    "status": "uploaded",
+    "videoId": "XZikOf1tuLc",
+    "title": "Elephants Can Talk Through The Ground! \ud83d\udc18",
+    "series": "Wild Animal Facts",
+    "kind": "daily",
+    "date": "2026-12-17"
   }
 ]
