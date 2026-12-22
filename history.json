@@ -564,5 +564,26 @@
     "series": "Wild Animal Facts",
     "kind": "daily",
     "date": "2026-12-21"
+  },
+  {
+    "topic": "The Mimic Octopus",
+    "status": "rejected",
+    "reason": "Scene 7 makes the false/exaggerated claim that it is the only known animal to copy so many different species.",
+    "date": "2026-12-22"
+  },
+  {
+    "topic": "The bioluminescence of deep-sea dragonfish",
+    "status": "rejected",
+    "reason": "key_fact inaccurately describes the dragonfish's red bioluminescence as 'red light lasers'.",
+    "date": "2026-12-22"
+  },
+  {
+    "topic": "The bioluminescent capability of the Anglerfish's lure",
+    "status": "uploaded",
+    "videoId": "k9N1-KBALrw",
+    "title": "The Ocean's Living Lantern \ud83d\udca1",
+    "series": "Ocean Secrets",
+    "kind": "daily",
+    "date": "2026-12-22"
   }
 ]
